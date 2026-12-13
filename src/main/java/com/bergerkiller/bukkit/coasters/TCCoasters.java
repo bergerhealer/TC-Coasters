@@ -104,6 +104,53 @@ public class TCCoasters extends PluginBase {
         }
     }
 
+    /**
+     * Resolves the config folder for a world, matching its name case-insensitively
+     * and its UUID exactly.
+     *
+     * @param world World to resolve the config folder for
+     * @return Existing matching folder, or the exact path for a new folder
+     */
+    public File resolveWorldConfigFolder(World world) {
+        File dataFolder = getDataFolder();
+        String worldName = world.getName();
+        String suffix = "_" + world.getUID();
+        File exact = new File(dataFolder, worldName + suffix);
+        if (exact.exists()) {
+            return exact;
+        }
+
+        File[] entries = dataFolder.listFiles();
+        if (entries == null) {
+            if (dataFolder.isDirectory()) {
+                getLogger().warning("Could not list world config folders in " + dataFolder);
+            }
+            return exact;
+        }
+
+        File match = null;
+        boolean ambiguous = false;
+        for (File entry : entries) {
+            String name = entry.getName();
+            if (entry.isDirectory() && name.endsWith(suffix)
+                    && name.substring(0, name.length() - suffix.length()).equalsIgnoreCase(worldName)) {
+                if (match == null) {
+                    match = entry;
+                } else {
+                    ambiguous = true;
+                    if (name.compareTo(match.getName()) < 0) {
+                        match = entry;
+                    }
+                }
+            }
+        }
+        if (ambiguous) {
+            getLogger().warning("Multiple case-insensitive world config folders match " + exact
+                    + "; using " + match);
+        }
+        return match == null ? exact : match;
+    }
+
     public CoasterRailType getRailType() {
         return this.coasterRailType;
     }

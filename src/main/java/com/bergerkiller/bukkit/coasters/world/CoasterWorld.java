@@ -34,7 +34,7 @@ public interface CoasterWorld extends CoasterWorldComponent {
 
     /**
      * Gets the folder in which coasters and other world-specific data is saved for this world.
-     * This function also ensures that the folder itself exists.
+     * The world name is matched case-insensitively, while the UUID must match.
      * 
      * @return world config folder
      */
@@ -44,14 +44,13 @@ public interface CoasterWorld extends CoasterWorldComponent {
 
     /**
      * Gets the folder in which coasters and other world-specific data is saved for this world.
-     * This function also ensures that the folder itself exists.
+     * The world name is matched case-insensitively, while the UUID must match.
      * 
      * @param mkdir Whether to make the config folder directory structure
      * @return world config folder
      */
     default File getConfigFolder(boolean mkdir) {
-        World w = this.getBukkitWorld();
-        File f = new File(this.getPlugin().getDataFolder(), w.getName() + "_" + w.getUID());
+        File f = this.getPlugin().resolveWorldConfigFolder(this.getBukkitWorld());
         if (mkdir) {
             f.mkdirs();
         }

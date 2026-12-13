@@ -1,5 +1,6 @@
 package com.bergerkiller.bukkit.coasters.world;
 
+import java.io.File;
 import java.util.Arrays;
 import java.util.List;
 
@@ -20,6 +21,7 @@ public class CoasterWorldImpl implements CoasterWorld {
     private final TCCoasters _plugin;
     private final World _world;
     private final OfflineWorld _offlineWorld;
+    private final File _configFolder;
     private final TrackWorld _tracks;
     private final TrackParticleWorld _particles;
     private final TrackRailsWorld _rails;
@@ -31,6 +33,7 @@ public class CoasterWorldImpl implements CoasterWorld {
         this._plugin = plugin;
         this._world = world;
         this._offlineWorld = OfflineWorld.of(world);
+        this._configFolder = plugin.resolveWorldConfigFolder(world);
         this._tracks = new TrackWorld(this);
         this._particles = new TrackParticleWorld(this);
         this._rails = new TrackRailsWorld(this);
@@ -52,6 +55,14 @@ public class CoasterWorldImpl implements CoasterWorld {
     @Override
     public OfflineWorld getOfflineWorld() {
         return this._offlineWorld;
+    }
+
+    @Override
+    public File getConfigFolder(boolean mkdir) {
+        if (mkdir) {
+            _configFolder.mkdirs();
+        }
+        return _configFolder;
     }
 
     @Override
