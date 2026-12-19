@@ -59,6 +59,7 @@ public class TrackNodeSearchPath {
         // Drop/disable lists when their cost exceeds that of a path with a found other node
         // This avoids iterating more nodes than absolutely required
         List<TrackNodeSearchPath> paths = new ArrayList<TrackNodeSearchPath>();
+        Set<TrackNode> visited = new HashSet<>();
         paths.add(new TrackNodeSearchPath(startNode));
         TrackNodeSearchPath bestPath = null;
         boolean finished = false;
@@ -90,7 +91,7 @@ public class TrackNodeSearchPath {
                 TrackConnection nextConnection = null;
                 for (TrackConnection connection : path.current.getConnections()) {
                     TrackNode neighbour =  connection.getOtherNode(path.current);
-                    if (path.path.contains(neighbour)) {
+                    if (path.path.contains(neighbour) || !visited.add(neighbour)) {
                         continue; // already traversed / we got from there
                     }
 
